@@ -1,0 +1,2490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="description" content="A simple card-centering workbench for checking front and back border balance before grading.">
+<meta name="keywords" content="TCG, card centering, card grading, PSA, BGS, CGC, One Piece cards, Pokemon cards">
+<meta name="author" content="CenterIQ">
+<meta property="og:title" content="CenterIQ — TCG Card Centering Tool">
+<meta property="og:description" content="Check card centering by marking the physical card and printed border yourself.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='18' y='10' width='64' height='80' rx='12' fill='%23247A54'/><rect x='30' y='24' width='40' height='52' rx='5' fill='none' stroke='white' stroke-width='7'/></svg>">
+<title>CenterIQ — TCG Card Centering Tool</title>
+<style>
+:root {
+  --bg-primary: #F2F5F3;
+  --bg-secondary: #FFFFFF;
+  --text-primary: #183028;
+  --text-secondary: #4E625B;
+  --text-tertiary: #71827C;
+  --border-color: #CBD5D0;
+  --border-light: #E2E8E5;
+  --panel-bg: #FFFFFF;
+  --upload-bg: #F8F9FA;
+  --upload-hover: #E7F4EC;
+  --chip-bg: #E8EEEB;
+  --info-bg: #E7F4EC;
+  --accent: #247A54;
+  --accent-hover: #196441;
+  --success: #247A54;
+  --warning: #B66B13;
+  --danger: #B6423C;
+}
+[data-theme="dark"] {
+  --bg-primary: #101915;
+  --bg-secondary: #17231E;
+  --text-primary: #F0F5F2;
+  --text-secondary: #B5C4BD;
+  --text-tertiary: #91A39A;
+  --border-color: rgba(255,255,255,0.1);
+  --border-light: rgba(255,255,255,0.05);
+  --panel-bg: #17231E;
+  --upload-bg: #101915;
+  --upload-hover: #20362B;
+  --chip-bg: #24332C;
+  --info-bg: #20362B;
+  --accent: #55C58B;
+  --accent-hover: #74D9A3;
+  --success: #51CF66;
+  --warning: #FFA94D;
+  --danger: #E74C3C;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.3s, color 0.3s;
+}
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* Header */
+.header {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  flex-wrap: wrap;
+}
+.logo {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  cursor: pointer;
+  user-select: none;
+}
+.logo:hover { opacity: 0.8; }
+.logo span { color: var(--accent); }
+.tagline {
+  font-size: 11px;
+  color: var(--text-secondary);
+  display: none;
+}
+.header-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.theme-toggle {
+  background: #E7F0FF;
+  color: #214F88;
+  border: 1px solid var(--border-color);
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  font-size: 18px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.theme-toggle:hover { background: var(--chip-bg); transform: scale(1.05); }
+.donate-btn {
+  background: #FFDD00;
+  color: #000;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.donate-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.15); }
+
+/* Main */
+.main {
+  flex: 1;
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+.panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  margin-bottom: 16px;
+}
+.panel-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.panel-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-secondary);
+}
+
+/* Buttons */
+.btn {
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  background: var(--panel-bg);
+  color: var(--text-primary);
+  transition: all 0.2s;
+  white-space: nowrap;
+  touch-action: manipulation;
+  font-family: inherit;
+}
+.btn:hover { background: var(--chip-bg); transform: translateY(-1px); }
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Side-by-side cards layout */
+.sides-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+@media (min-width: 900px) {
+  .sides-grid { grid-template-columns: 1fr 1fr; }
+}
+.side-card {
+  background: var(--panel-bg);
+  border: 2px solid var(--border-color);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.side-card.has-image { border-color: var(--accent); }
+.side-card-header {
+  padding: 12px 16px;
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.side-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.side-status {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.side-status.empty { background: var(--chip-bg); color: var(--text-secondary); }
+.side-status.uploaded { background: var(--info-bg); color: var(--accent); }
+.side-status.done { background: rgba(81,207,102,0.15); color: var(--success); }
+
+.side-canvas-wrap {
+  position: relative;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+  padding: 12px;
+  touch-action: none;
+  overflow: hidden;
+}
+.side-canvas-viewport {
+  position: relative;
+  overflow: hidden;
+  max-width: 100%;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.side-canvas-viewport > canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  cursor: crosshair;
+  border-radius: 6px;
+  transform-origin: 0 0;
+  transition: transform 0.05s linear;
+  will-change: transform;
+}
+.side-canvas-viewport > canvas.panning {
+  cursor: grabbing;
+  transition: none;
+}
+.zoom-controls {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 5;
+}
+.zoom-btn {
+  background: rgba(0,0,0,0.7);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.2);
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+.zoom-btn:hover {
+  background: rgba(0,0,0,0.85);
+  transform: scale(1.05);
+}
+.zoom-btn:active {
+  transform: scale(0.95);
+}
+.zoom-level {
+  background: rgba(0,0,0,0.7);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  padding: 3px 0;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+/* Loupe / Magnifier */
+.loupe {
+  position: absolute;
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  border: 3px solid var(--accent);
+  background: #000;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  pointer-events: none;
+  display: none;
+  overflow: hidden;
+  z-index: 10;
+}
+.loupe.active {
+  display: block;
+}
+.loupe canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 150px;
+  height: 150px;
+  max-width: none;
+  transform: none !important;
+  border-radius: 0;
+}
+.ui-icon { position:relative; display:inline-block; width:16px; height:16px; flex:0 0 16px; color:currentColor; vertical-align:-3px; }
+.btn .ui-icon { margin-inline-end:7px; }
+.icon-arrow-right::before,.icon-arrow-left::before { content:''; position:absolute; width:7px; height:7px; border-block-start:2px solid currentColor; border-inline-end:2px solid currentColor; inset-block-start:4px; }
+.icon-arrow-right::before { transform:rotate(45deg); inset-inline-start:2px; }
+.icon-arrow-left::before { transform:rotate(-135deg); inset-inline-start:6px; }
+.icon-arrow-right::after,.icon-arrow-left::after { content:''; position:absolute; width:11px; height:2px; background:currentColor; inset-block-start:7px; }
+.icon-arrow-right::after { inset-inline-start:1px; }.icon-arrow-left::after { inset-inline-start:4px; }
+.icon-reset::before,.icon-undo::before { content:''; position:absolute; inset:2px; border:2px solid currentColor; border-inline-start-color:transparent; border-radius:50%; }
+.icon-reset::after,.icon-undo::after { content:''; position:absolute; width:0; height:0; border-block:4px solid transparent; border-inline-end:6px solid currentColor; inset-inline-start:0; inset-block-start:2px; }
+.icon-eye::before { content:''; position:absolute; inset:3px 1px; border:2px solid currentColor; border-radius:50% 8px; transform:rotate(45deg); }
+.icon-eye::after { content:''; position:absolute; width:4px; height:4px; border-radius:50%; background:currentColor; inset:6px; }
+.icon-download::before { content:''; position:absolute; width:2px; height:9px; background:currentColor; inset-inline-start:7px; inset-block-start:1px; box-shadow:-3px 5px 0 -1px currentColor,3px 5px 0 -1px currentColor; }
+.icon-download::after { content:''; position:absolute; inset-inline:2px; inset-block-end:1px; height:5px; border:2px solid currentColor; border-block-start:0; border-radius:0 0 3px 3px; }
+.icon-share::before { content:''; position:absolute; width:4px; height:4px; border:2px solid currentColor; border-radius:50%; inset:1px auto auto 1px; box-shadow:8px 4px 0 -2px var(--panel-bg),8px 4px 0 0 currentColor,0 9px 0 -2px var(--panel-bg),0 9px 0 0 currentColor; }
+.icon-share::after { content:''; position:absolute; width:9px; height:8px; inset:4px 0 0 4px; border-block:2px solid currentColor; transform:skewY(-27deg); }
+.icon-upload::before { content:''; position:absolute; inset:3px 1px 1px; border:2px solid currentColor; border-radius:3px; }
+.icon-upload::after { content:''; position:absolute; width:10px; height:12px; inset-block-start:-2px; inset-inline-start:3px; background:currentColor; clip-path:polygon(40% 35%,20% 55%,0 35%,50% 0,100% 35%,80% 55%,60% 35%,60% 100%,40% 100%); }
+.icon-camera::before { content:''; position:absolute; inset:3px 1px 1px; border:2px solid currentColor; border-radius:4px; }
+.icon-camera::after { content:''; position:absolute; width:5px; height:5px; border:2px solid currentColor; border-radius:50%; inset:6px 5px; box-shadow:-3px -5px 0 -2px currentColor; }
+.icon-check::before { content:''; position:absolute; width:9px; height:5px; border-inline-start:2px solid currentColor; border-block-end:2px solid currentColor; transform:rotate(-45deg); inset:3px; }
+.icon-edit::before { content:''; position:absolute; width:10px; height:3px; border:2px solid currentColor; border-radius:2px; transform:rotate(-45deg); inset:5px 1px; }
+.icon-edit::after { content:''; position:absolute; width:4px; height:4px; border:2px solid currentColor; border-block-start:0; border-inline-end:0; inset-inline-start:1px; inset-block-end:1px; }
+.icon-close::before,.icon-close::after,.icon-plus::before,.icon-plus::after,.icon-minus::before { content:''; position:absolute; width:12px; height:2px; background:currentColor; inset:7px 2px; border-radius:2px; }
+.icon-close::before { transform:rotate(45deg); }.icon-close::after { transform:rotate(-45deg); }
+.icon-plus::after { transform:rotate(90deg); }
+.kaomoji { margin-inline-start:5px; font-weight:800; letter-spacing:-.03em; white-space:nowrap; }
+.loupe::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  margin-top: -8px;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, transparent 7px, var(--accent) 7px, var(--accent) 9px, transparent 9px),
+    linear-gradient(to right, transparent 7px, var(--accent) 7px, var(--accent) 9px, transparent 9px);
+}
+.side-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 40px 20px;
+  color: var(--text-secondary);
+  text-align: center;
+  width: 100%;
+  border: 2px dashed var(--border-color);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.side-empty-wrap {
+  padding: 12px;
+}
+.side-empty:hover {
+  border-color: var(--accent);
+  background: var(--upload-hover);
+}
+.side-empty-icon { font-size: 42px; }
+.side-empty-text { font-size: 13px; font-weight: 500; }
+.side-empty-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.side-toolbar {
+  padding: 10px 14px;
+  background: var(--bg-primary);
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.side-instr {
+  flex: 1;
+  font-size: 12px;
+  color: var(--text-secondary);
+  min-width: 0;
+}
+.side-instr b { color: var(--text-primary); }
+
+/* Stage indicator */
+.stage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Results section */
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+.grader-card {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid;
+  background: var(--panel-bg);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.grader-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+.grader-card-header {
+  padding: 8px 10px;
+  text-align: center;
+  color: #fff;
+}
+.grader-card-body {
+  padding: 14px 10px;
+  text-align: center;
+}
+.grader-grade {
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1;
+}
+.grader-label {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 4px;
+  margin-top: 6px;
+  display: inline-block;
+}
+.grader-stats {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+/* Slab colors */
+.slab-psa { border-color: #b8922a; }
+.slab-bgs { border-color: #1a5fa8; }
+.slab-cgc { border-color: #8B1A1A; }
+.slab-tag { border-color: #2a7a2a; }
+.slab-ags { border-color: #555; }
+.top-psa { background: #c8a030; }
+.top-bgs { background: #1a5fa8; }
+.top-cgc { background: #8B1A1A; }
+.top-tag { background: #2a7a2a; }
+.top-ags { background: #555; }
+
+/* Measurements display */
+.meas-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+.meas-chip {
+  background: var(--chip-bg);
+  border-radius: 8px;
+  padding: 8px 14px;
+  text-align: center;
+  min-width: 70px;
+}
+.meas-label {
+  font-size: 10px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.meas-val {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+/* Inputs */
+input[type=file] { display: none; }
+input[type=text] {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  font-size: 14px;
+  width: 100%;
+  background: var(--panel-bg);
+  color: var(--text-primary);
+  font-family: inherit;
+}
+input[type=text]:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Info tip */
+.info-tip {
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding: 12px 14px;
+  background: var(--info-bg);
+  border-radius: 8px;
+  line-height: 1.5;
+  border: 1px solid var(--border-color);
+}
+.loupe-badge { position:absolute; inset-block-end:8px; inset-inline-end:10px; z-index:2; padding:2px 6px; border-radius:999px; background:rgba(10,20,16,.78); color:#fff; font-size:10px; font-weight:800; letter-spacing:.02em; }
+
+/* Preview modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+  overflow-y: auto;
+}
+.modal-backdrop.active {
+  display: flex;
+}
+.modal-content {
+  background: var(--panel-bg);
+  border-radius: 14px;
+  max-width: 1200px;
+  width: 100%;
+  max-height: 95vh;
+  overflow: auto;
+  padding: 20px;
+  position: relative;
+}
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--chip-bg);
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+.modal-close:hover { background: var(--border-color); }
+.modal-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  padding-right: 40px;
+}
+.modal-image-wrap {
+  background: #0F1624;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.modal-image-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* Footer */
+.footer {
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  padding: 24px 16px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Educational section */
+.edu-section {
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  padding: 32px 20px;
+}
+.edu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.edu-card {
+  background: var(--panel-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 16px;
+}
+.edu-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.edu-text { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+
+/* Responsive */
+@media (min-width: 640px) {
+  .tagline { display: block; }
+}
+@media (max-width: 639px) {
+  .header { padding: 10px 12px; }
+  .donate-btn { font-size: 11px; padding: 6px 10px; }
+  .main { padding: 12px; }
+}
+
+/* CenterIQ collector's workbench */
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 3px; }
+body { line-height: 1.45; }
+.header {
+  min-height: 64px;
+  padding: 10px max(16px, calc((100vw - 1160px) / 2));
+  box-shadow: none;
+  flex-wrap: nowrap;
+}
+.logo { font-size: 21px; font-weight: 850; letter-spacing: -0.035em; display:flex; align-items:center; gap:9px; }
+.logo::before {
+  content: '';
+  width: 26px; height: 26px;
+  border: 3px solid var(--accent);
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 4px var(--bg-secondary);
+  background: var(--accent);
+  transform: rotate(3deg);
+}
+.logo:hover { opacity: 1; color: var(--accent); }
+.tagline { font-size: 12px; border-left: 1px solid var(--border-color); padding-left: 12px; }
+.theme-toggle, .zoom-btn { min-width: 44px; min-height: 44px; }
+.theme-toggle { border: 0; background: #E7F0FF; color: #214F88; border-radius: 10px; width:auto; padding:0 12px; gap:7px; font-size:12px; font-weight:800; }
+.theme-toggle:hover { transform: none; background: #D7E7FF; }
+[data-theme="dark"] .theme-toggle { background: #303A46; color: #F1B94D; }
+[data-theme="dark"] .theme-toggle:hover { background: #3A4755; }
+.theme-symbol { width:16px; height:16px; border:2px solid currentColor; border-radius:50%; background:linear-gradient(90deg,currentColor 50%,transparent 50%); }
+.theme-label { line-height:1; }
+.donate-btn {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  box-shadow: none;
+  min-height: 42px;
+  padding: 9px 14px;
+}
+.donate-btn:hover { transform: none; box-shadow: none; border-color: var(--text-secondary); }
+.main { max-width: 1200px; padding: 28px 20px 40px; }
+.tool-intro {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 10px 2px 28px;
+}
+.tool-intro h1 { font-size: 32px; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
+.tool-intro p { margin-top: 8px; max-width: 60ch; color: var(--text-secondary); font-size: 14px; text-wrap: pretty; }
+.workflow-steps { display: flex; list-style: none; gap: 6px; flex: 0 0 auto; }
+.workflow-steps li { display: flex; align-items: center; gap: 7px; color: var(--text-secondary); font-size: 12px; font-weight: 650; padding: 7px 9px; }
+.workflow-steps span { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: var(--chip-bg); color: var(--text-primary); font-size: 11px; }
+.panel { border-color: var(--border-color); border-radius: 12px; box-shadow: none; }
+.panel-header { padding: 16px 18px; }
+.panel-title { font-size: 15px; text-transform: none; letter-spacing: -0.01em; color: var(--text-primary); }
+.btn { min-height: 44px; border-radius: 10px; font-weight: 700; padding: 10px 16px; transition: background-color 160ms ease-out, border-color 160ms ease-out, transform 100ms ease-out; }
+.btn:hover { transform: none; border-color: var(--text-tertiary); }
+.btn:active { transform: translateY(1px); }
+.btn-primary { border-color: var(--accent); box-shadow: inset 0 -3px 0 rgba(0,0,0,.16); }
+.btn-primary:hover { border-color: var(--accent-hover); }
+.sides-grid { gap: 12px; }
+.side-card { border-width: 1px; border-radius: 12px; overflow:visible; }
+.side-card.has-image { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.side-card-header { padding: 14px 16px; background: var(--panel-bg); }
+.side-label { font-size: 15px; text-transform: none; letter-spacing: -0.01em; color: var(--text-primary); }
+.side-label span { font-size: 11px; background: var(--chip-bg); padding: 3px 7px; border-radius: 999px; }
+.side-status { padding: 5px 9px; }
+.side-empty-wrap { padding: 0; }
+.side-empty { min-height: 310px; border: 0; border-radius: 0; background: var(--upload-bg); }
+.side-empty:hover { background: var(--upload-hover); }
+.side-empty-icon { font-size: 0; width: 48px; height: 58px; border: 2px solid var(--border-color); border-radius: 8px; position: relative; background: var(--panel-bg); transform: rotate(-3deg); }
+.side-empty-icon::after { content:'+'; position:absolute; inset:0; display:grid; place-items:center; color:var(--accent); font-size:25px; font-weight:800; }
+.side-empty-text { font-size: 15px; color: var(--text-primary); }
+.side-canvas-wrap { background: #101713; min-height: 340px; }
+.side-toolbar { padding: 12px 14px; background: var(--panel-bg); }
+.side-instr { font-size: 13px; line-height: 1.45; }
+.mode-control { position:relative; display:inline-flex; align-items:center; gap:9px; padding-inline:12px; text-align:left; }
+.mode-icon { position:relative; width:25px; height:19px; flex:0 0 auto; border:2px solid currentColor; border-radius:3px; }
+.mode-icon::after { content:''; position:absolute; inset:4px; border:1.5px solid currentColor; border-radius:1px; opacity:.8; }
+.mode-icon.curved { border-radius:8px; }
+.mode-icon.curved::after { inset:4px 5px; border-radius:5px; }
+.mode-copy { display:flex; flex-direction:column; line-height:1.08; }
+.mode-copy strong { font-size:12px; }
+.mode-copy small { margin-top:3px; color:var(--text-secondary); font-size:10px; font-weight:650; }
+.mode-help { display:grid; place-items:center; width:18px; height:18px; border:1px solid var(--border-color); border-radius:50%; color:var(--text-secondary); font-size:11px; font-weight:800; }
+.mode-tooltip { position:absolute; inset-inline-start:0; inset-block-end:calc(100% + 10px); z-index:30; width:min(310px,calc(100vw - 40px)); padding:12px 13px; border-radius:10px; background:#15251E; color:#F4F8F6; font-size:12px; font-weight:500; line-height:1.45; white-space:normal; box-shadow:0 6px 14px rgba(0,0,0,.24); opacity:0; visibility:hidden; transform:translateY(4px); transition:opacity 140ms ease-out,transform 140ms ease-out,visibility 140ms; pointer-events:none; }
+.mode-tooltip strong { color:#8ED7B0; }
+.mode-control:hover .mode-tooltip,.mode-control:focus-visible .mode-tooltip { opacity:1; visibility:visible; transform:translateY(0); }
+.zoom-btn, .zoom-level { border-radius: 9px; }
+.results-grid { gap: 0; border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; }
+.grader-card { border: 0; border-right: 1px solid var(--border-color); border-radius: 0; background: var(--panel-bg); }
+.grader-card:last-child { border-right: 0; }
+.grader-card:hover { transform: none; box-shadow: none; background: var(--bg-primary); }
+.grader-card-header { background: var(--chip-bg) !important; color: var(--text-primary); border-bottom: 1px solid var(--border-color); }
+.grader-card-body { padding: 17px 10px; }
+.grader-grade { font-size: 28px; }
+.grader-label { border: 0 !important; background: var(--chip-bg) !important; }
+.meas-chip { border-radius: 8px; background: var(--chip-bg); }
+input[type=text] { min-height: 46px; border-radius: 9px; padding: 11px 13px; }
+input[type=text]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.edu-section { padding: 42px 20px; }
+.edu-grid { display: flex; gap: 0; max-width: 900px; }
+.edu-card { flex:1; border: 0; border-radius: 0; border-right: 1px solid var(--border-color); padding: 8px 20px; background: transparent; }
+.edu-card:last-child { border-right: 0; }
+.edu-title { font-size: 14px; }
+.edu-text { font-size: 12px; }
+.pro-tip { border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border-color)); }
+.modal-content { box-shadow: 0 8px 24px rgba(0,0,0,.28); }
+@media (max-width: 760px) {
+  .tool-intro { display:block; padding-top: 4px; }
+  .tool-intro h1 { font-size: 27px; }
+  .workflow-steps { margin-top: 20px; justify-content: space-between; overflow-x:auto; }
+  .workflow-steps li { padding-inline: 3px; white-space: nowrap; }
+  .tagline { display:none; }
+  .edu-grid { display:block; }
+  .edu-card { border-right:0; border-bottom:1px solid var(--border-color); padding:16px 4px; }
+  .edu-card:last-child { border-bottom:0; }
+  .results-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .grader-card { border-right:1px solid var(--border-color); border-bottom:1px solid var(--border-color); }
+  .donate-btn { font-size:0; padding-inline:10px; }
+  .donate-btn .kaomoji { margin:0; font-size:12px; }
+}
+@media (hover: none), (pointer: coarse) {
+  .mode-control { display:grid; grid-template-columns:auto 1fr auto; width:100%; }
+  .mode-tooltip { position:static; grid-column:1 / -1; width:100%; margin-top:7px; padding:10px 11px; opacity:1; visibility:visible; transform:none; font-size:13px; }
+  .mode-help { display:none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior:auto !important; transition-duration:0.01ms !important; animation-duration:0.01ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="logo" id="logoBtn" role="button" tabindex="0" aria-label="Reset CenterIQ">Center<span>IQ</span></div>
+    <div class="tagline">Measure before you submit.</div>
+    <div class="header-actions">
+      <button class="theme-toggle" id="themeToggle" title="Switch to dark mode" aria-label="Switch to dark mode">
+        <span class="theme-symbol" aria-hidden="true"></span>
+        <span class="theme-label">Dark</span>
+      </button>
+      <a href="https://buymeacoffee.com/OEQI" target="_blank" rel="noopener" class="donate-btn">Buy me a coffee <span class="kaomoji">(｡•́︿•̀｡)</span></a>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="tool-intro" aria-labelledby="toolTitle">
+      <div>
+        <h1 id="toolTitle">Check the cut before you grade.</h1>
+        <p>Mark the card, match the printed border, and get a centering read in a couple of minutes.</p>
+      </div>
+      <ol class="workflow-steps" aria-label="How CenterIQ works">
+        <li><span>1</span>Upload</li>
+        <li><span>2</span>Mark edges</li>
+        <li><span>3</span>Read result</li>
+      </ol>
+    </section>
+    <div class="panel" style="padding: 14px 18px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <input type="text" id="cardName" placeholder="Card name (optional)" style="flex:1;min-width:200px">
+        <input type="text" id="cardSet" placeholder="Set / number (optional)" style="flex:1;min-width:200px">
+      </div>
+    </div>
+
+    <div class="sides-grid">
+      <div class="side-card" id="sideFront" data-side="front">
+        <div class="side-card-header">
+          <div class="side-label">Front</div>
+          <div class="side-status empty" id="statusFront">Empty</div>
+        </div>
+        <div id="frontContent"></div>
+      </div>
+
+      <div class="side-card" id="sideBack" data-side="back">
+        <div class="side-card-header">
+          <div class="side-label">Back <span style="color:var(--text-tertiary);font-weight:400">Optional</span></div>
+          <div class="side-status empty" id="statusBack">Empty</div>
+        </div>
+        <div id="backContent"></div>
+      </div>
+    </div>
+
+    <div class="panel" style="padding:14px 18px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <div style="flex:1;min-width:200px;font-size:13px;color:var(--text-secondary)" id="overallStatus">
+          Upload at least the front side to begin
+        </div>
+        <button class="btn" id="resetBtn"><span class="ui-icon icon-reset" aria-hidden="true"></span>Reset all</button>
+        <button class="btn" id="previewBtn" disabled><span class="ui-icon icon-eye" aria-hidden="true"></span>Preview</button>
+        <button class="btn" id="downloadBtn" disabled><span class="ui-icon icon-download" aria-hidden="true"></span>Download</button>
+        <button class="btn btn-primary" id="shareBtn" disabled><span class="ui-icon icon-share" aria-hidden="true"></span>Share</button>
+      </div>
+    </div>
+
+    <div class="panel" id="resultsPanel" style="display:none">
+      <div class="panel-header">
+        <div class="panel-title">Centering eligibility</div>
+        <div id="resultsSummary" style="margin-left:auto;font-size:12px;color:var(--text-secondary)"></div>
+      </div>
+      <div style="padding:18px">
+        <div id="overallMeas" style="margin-bottom:18px"></div>
+        <div class="results-grid" id="resultsGrid"></div>
+      </div>
+    </div>
+  </main>
+
+  <section class="edu-section">
+    <div style="max-width:1000px;margin:0 auto">
+      <h2 style="font-size:22px;font-weight:700;text-align:center;margin-bottom:8px">Centering is only one part of the grade</h2>
+      <p style="font-size:13px;color:var(--text-secondary);text-align:center;line-height:1.6;max-width:700px;margin:0 auto">
+        Professional grading considers four main factors: <strong>Centering</strong>, <strong>Corners</strong>, <strong>Edges</strong>, and <strong>Surface</strong>.
+        This tool focuses on centering — the one part you can measure cleanly from a good photo.
+      </p>
+      <div class="edu-grid">
+        <div class="edu-card">
+          <div class="edu-title">Centering</div>
+          <p class="edu-text">How evenly the image sits on the card. Calculated as left/right and top/bottom ratios. <strong>This tool measures it.</strong></p>
+        </div>
+        <div class="edu-card">
+          <div class="edu-title">Corners</div>
+          <p class="edu-text">Sharp, undamaged corners are critical. Even minor whitening or fraying can drop a grade significantly.</p>
+        </div>
+        <div class="edu-card">
+          <div class="edu-title">Edges</div>
+          <p class="edu-text">Clean, smooth edges with no chipping or roughness. Factory cuts should be straight and consistent.</p>
+        </div>
+        <div class="edu-card">
+          <div class="edu-title">Surface</div>
+          <p class="edu-text">Often the hardest 10. Graders look for scratches, print lines, silvering, and factory defects on both sides.</p>
+        </div>
+      </div>
+      <div class="pro-tip" style="margin-top:20px;padding:14px 18px;background:var(--info-bg);border-radius:10px;max-width:700px;margin-left:auto;margin-right:auto">
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px">Before you submit</div>
+        <p style="font-size:12px;color:var(--text-secondary);line-height:1.5">
+          Surface flaws, especially on holofoil, can be easy to miss in a flat photo. Check the card under bright, angled light before grading.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p style="font-weight:600;margin-bottom:6px">Made for card collectors. Free to use.</p>
+    <p style="font-size:11px;color:var(--text-tertiary)">Centering estimates only. Actual grades consider corners, edges, and surface.</p>
+  </footer>
+</div>
+
+<div class="modal-backdrop" id="previewModal">
+  <div class="modal-content">
+    <button class="modal-close" id="modalCloseBtn" aria-label="Close"><span class="ui-icon icon-close" aria-hidden="true"></span></button>
+    <div class="modal-title">Result image preview</div>
+    <div class="modal-image-wrap">
+      <img id="previewImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="Result preview">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="modalCloseBtn2">Close</button>
+      <button class="btn" id="modalDownloadBtn"><span class="ui-icon icon-download" aria-hidden="true"></span>Download</button>
+      <button class="btn btn-primary" id="modalShareBtn"><span class="ui-icon icon-share" aria-hidden="true"></span>Share</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============== CONFIGURATION ==============
+const CORNER_COLORS = ['#FFD700','#00FFFF','#FF69B4','#FF6B6B'];
+const CORNER_LABELS = ['TL','TR','BR','BL'];
+const CORNER_INSTRS = [
+  'Tap TOP-LEFT corner',
+  'Tap TOP-RIGHT corner',
+  'Tap BOTTOM-RIGHT corner',
+  'Tap BOTTOM-LEFT corner'
+];
+const CL_COLOR = { left:'#FFD700', right:'#FFD700', top:'#FF69B4', bottom:'#FF69B4' };
+
+const GRADERS = {
+  PSA: {
+    name:'PSA', accentColor:'#f5d060', topClass:'top-psa', shellClass:'slab-psa', price:'$30',
+    thresholds:[
+      {front:55,back:75,g:'10',label:'10 centering range'},
+      {front:60,back:90,g:'9',label:'9 centering range'},
+      {front:65,back:90,g:'8',label:'8 centering range'},
+      {front:70,back:90,g:'7',label:'7 centering range'},
+      {front:999,back:999,g:'<7',label:'Below 7 range'}
+    ],
+    gradeColor(g){return g==='10'?'#1D9E75':g==='9'?'#378ADD':g==='8'?'#BA7517':g==='7'?'#D85A30':'#A32D2D';}
+  },
+  BGS: {
+    name:'BGS', accentColor:'#8ab4f8', topClass:'top-bgs', shellClass:'slab-bgs', price:'$35',
+    thresholds:[
+      {front:50,back:60,g:'10',label:'10 centering range'},
+      {front:55,back:60,g:'9.5',label:'9.5 centering range'},
+      {front:55,back:70,g:'9',label:'9 centering range'},
+      {front:60,back:80,g:'8',label:'8 centering range'},
+      {front:999,back:999,g:'<8',label:'Below 8 range'}
+    ],
+    gradeColor(g,special){
+      if(special==='Black Label') return '#000000';
+      return g==='10'?'#FFD700':g==='9.5'?'#1D9E75':g==='9'?'#378ADD':g==='8.5'?'#5a9e75':g==='8'?'#BA7517':'#D85A30';
+    }
+  },
+  CGC: {
+    name:'CGC', accentColor:'#f5a0a0', topClass:'top-cgc', shellClass:'slab-cgc', price:'$25',
+    thresholds:[
+      {max:50,g:'10',label:'10 centering range'},
+      {max:55,g:'10',label:'10 centering range'},
+      {max:60,g:'9',label:'9 centering range'},
+      {max:65,g:'8.5',label:'8.5 centering range'},
+      {max:70,g:'8',label:'8 centering range'},
+      {max:999,g:'<8',label:'Below 8 range'}
+    ],
+    gradeColor(g,special){
+      if(special==='Pristine') return '#9B59B6';
+      return g==='10'?'#1D9E75':g==='9'?'#378ADD':g==='8.5'?'#5a9e75':g==='8'?'#BA7517':'#D85A30';
+    }
+  },
+  TAG: {
+    name:'TAG', accentColor:'#90e890', topClass:'top-tag', shellClass:'slab-tag', price:'$18',
+    thresholds:[
+      {max:52,g:'10',label:'Perfect'},
+      {max:55,g:'9',label:'Gem Mint'},
+      {max:60,g:'8',label:'Mint'},
+      {max:65,g:'7',label:'NM-Mint'},
+      {max:999,g:'6',label:'Near Mint'}
+    ],
+    gradeColor(g){return g==='10'?'#1D9E75':g==='9'?'#378ADD':g==='8'?'#BA7517':g==='7'?'#D85A30':'#A32D2D';}
+  },
+  AGS: {
+    name:'AGS', accentColor:'#ccc', topClass:'top-ags', shellClass:'slab-ags', price:'$15',
+    thresholds:[
+      {max:55,g:'10',label:'Gem Mint'},
+      {max:60,g:'9',label:'Mint+'},
+      {max:65,g:'8',label:'Mint'},
+      {max:70,g:'7',label:'Near Mint'},
+      {max:999,g:'6',label:'Fine'}
+    ],
+    gradeColor(g){return g==='10'?'#1D9E75':g==='9'?'#378ADD':g==='8'?'#5a9e75':g==='7'?'#BA7517':'#D85A30';}
+  }
+};
+
+
+// ============== SIDE STATE ==============
+// Each side has its own independent state
+function createSideState() {
+  return {
+    img: null,
+    canvas: null,
+    ctx: null,
+    viewport: null,
+    stage: 'empty', // 'empty' | 'corners' | 'centering' | 'done'
+    corners: [],
+    cornerStep: 0,
+    innerCorners: [], // 4 inner corners (TL, TR, BR, BL of the image area)
+    measurementMode: 'straight', // 'straight' corners or 'curved' edge midpoints
+    dragging: null,
+    panning: null,
+    pendingPan: null,
+    zoom: 1,
+    panX: 0,
+    panY: 0,
+    loupeMag: 3.25,
+    pinch: null,
+    cardName: '',
+    cardSet: ''
+  };
+}
+
+const sides = {
+  front: createSideState(),
+  back: createSideState()
+};
+
+// ============== UTILITIES ==============
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+function showAppStatus(message) {
+  const status = document.getElementById('overallStatus');
+  if (status) status.textContent = message;
+}
+
+function getCardBounds(side) {
+  const s = sides[side];
+  if (s.corners.length < 4) {
+    return { minX: 0, minY: 0, maxX: s.canvas?.width || 400, maxY: s.canvas?.height || 560 };
+  }
+  const xs = s.corners.map(c => c.x);
+  const ys = s.corners.map(c => c.y);
+  return {
+    minX: Math.min(...xs), maxX: Math.max(...xs),
+    minY: Math.min(...ys), maxY: Math.max(...ys)
+  };
+}
+
+function pointLineDistance(p, a, b) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const length = Math.hypot(dx, dy) || 1;
+  return Math.abs(dy * p.x - dx * p.y + b.x * a.y - b.y * a.x) / length;
+}
+
+function closestPointOnSegment(p, a, b) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const lengthSq = dx * dx + dy * dy || 1;
+  const t = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSq, 0, 1);
+  return { x: a.x + t * dx, y: a.y + t * dy };
+}
+
+function calcScores(side) {
+  const s = sides[side];
+  if (s.stage !== 'centering' && s.stage !== 'done') return null;
+  if (!s.innerCorners || s.innerCorners.length < 4) return null;
+
+  // Corners are ordered TL, TR, BR, BL. Perpendicular distances to each
+  // outer edge keep the measurement valid when the photo is rotated or skewed.
+  const oc = s.corners;
+  const ic = s.innerCorners;
+  if (!oc || oc.length < 4) return null;
+  let lPx, rPx, tPx, bPx;
+  if (s.measurementMode === 'curved') {
+    // Curved mode points: top, right, bottom, left. Measure at the straight
+    // midpoint of each edge so rounded or decorative corners do not distort it.
+    tPx = pointLineDistance(ic[0], oc[0], oc[1]);
+    rPx = pointLineDistance(ic[1], oc[1], oc[2]);
+    bPx = pointLineDistance(ic[2], oc[3], oc[2]);
+    lPx = pointLineDistance(ic[3], oc[0], oc[3]);
+  } else {
+    lPx = (pointLineDistance(ic[0], oc[0], oc[3]) + pointLineDistance(ic[3], oc[0], oc[3])) / 2;
+    rPx = (pointLineDistance(ic[1], oc[1], oc[2]) + pointLineDistance(ic[2], oc[1], oc[2])) / 2;
+    tPx = (pointLineDistance(ic[0], oc[0], oc[1]) + pointLineDistance(ic[1], oc[0], oc[1])) / 2;
+    bPx = (pointLineDistance(ic[3], oc[3], oc[2]) + pointLineDistance(ic[2], oc[3], oc[2])) / 2;
+  }
+
+  const lrT = lPx + rPx || 1;
+  const tbT = tPx + bPx || 1;
+  const lPct = Math.round(lPx / lrT * 100);
+  const rPct = 100 - lPct;
+  const tPct = Math.round(tPx / tbT * 100);
+  const bPct = 100 - tPct;
+
+  const lrMax = Math.max(lPct, rPct);
+  const tbMax = Math.max(tPct, bPct);
+  const worst = Math.max(lrMax, tbMax);
+
+  return { lr: `${lPct}/${rPct}`, tb: `${tPct}/${bPct}`, lrMax, tbMax, worst, lPx, rPx, tPx, bPx };
+}
+
+function gradeFor(graderKey, frontScores, backScores) {
+  const g = GRADERS[graderKey];
+  for (const t of g.thresholds) {
+    const frontFits = !frontScores || frontScores.worst <= (t.front ?? t.max);
+    const backFits = !backScores || backScores.worst <= (t.back ?? t.max);
+    if (frontFits && backFits) return t;
+  }
+  return g.thresholds[g.thresholds.length - 1];
+}
+
+// Initialize inner corner dots based on outer card bounds
+function initInnerCorners(side) {
+  const s = sides[side];
+  const b = getCardBounds(side);
+  const pw = b.maxX - b.minX;
+  const ph = b.maxY - b.minY;
+  // Inset by ~7% from each edge as starting position
+  const inset = 0.08;
+  if (s.measurementMode === 'curved' && s.corners.length === 4) {
+    const oc = s.corners;
+    const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+    const center = { x: oc.reduce((n, p) => n + p.x, 0) / 4, y: oc.reduce((n, p) => n + p.y, 0) / 4 };
+    const towardCenter = p => ({ x: p.x + (center.x - p.x) * inset * 2, y: p.y + (center.y - p.y) * inset * 2 });
+    s.innerCorners = [
+      towardCenter(mid(oc[0], oc[1])), // top
+      towardCenter(mid(oc[1], oc[2])), // right
+      towardCenter(mid(oc[3], oc[2])), // bottom
+      towardCenter(mid(oc[0], oc[3]))  // left
+    ];
+  } else {
+    s.innerCorners = [
+      { x: b.minX + pw * inset,       y: b.minY + ph * inset },
+      { x: b.maxX - pw * inset,       y: b.minY + ph * inset },
+      { x: b.maxX - pw * inset,       y: b.maxY - ph * inset },
+      { x: b.minX + pw * inset,       y: b.maxY - ph * inset }
+    ];
+  }
+}
+
+// ============== CANVAS DRAWING ==============
+// Returns "1 visual CSS pixel" in canvas-coordinate units.
+// Use this so dots/lines stay visually consistent regardless of
+// internal canvas resolution and zoom level.
+function unitOf(s) {
+  return (s.displayScale || 1) / (s.zoom || 1);
+}
+
+function drawRing(ctx, x, y, r, color, unit) {
+  unit = unit || 1;
+  const rr = r * unit;
+  // Subtle outer glow
+  ctx.beginPath(); ctx.arc(x, y, rr + 3*unit, 0, Math.PI*2);
+  ctx.fillStyle = color + '11'; ctx.fill();
+  // Very transparent ring fill
+  ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI*2);
+  ctx.fillStyle = color + '15'; ctx.fill();
+  // Ring border (semi-transparent)
+  ctx.beginPath(); ctx.arc(x, y, rr - 1*unit, 0, Math.PI*2);
+  ctx.strokeStyle = color + 'CC'; ctx.lineWidth = 2*unit; ctx.stroke();
+  // Small center dot
+  ctx.beginPath(); ctx.arc(x, y, 2*unit, 0, Math.PI*2);
+  ctx.fillStyle = color; ctx.fill();
+  // Tiny highlight
+  ctx.beginPath(); ctx.arc(x, y, 0.8*unit, 0, Math.PI*2);
+  ctx.fillStyle = '#fff'; ctx.fill();
+}
+
+function drawRingLabeled(ctx, x, y, r, color, label, unit) {
+  unit = unit || 1;
+  drawRing(ctx, x, y, r, color, unit);
+  if (label) {
+    ctx.save();
+    const fontSize = 11 * unit;
+    ctx.font = `bold ${fontSize}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = '#000';
+    ctx.fillText(label, x + 1*unit, y - r*unit - 3*unit);
+    ctx.fillStyle = color;
+    ctx.shadowColor = 'rgba(0,0,0,0.95)';
+    ctx.shadowBlur = 4*unit;
+    ctx.fillText(label, x, y - r*unit - 4*unit);
+    ctx.restore();
+  }
+}
+
+function drawSideCanvas(side) {
+  const s = sides[side];
+  if (!s.canvas || !s.ctx) return;
+  const cw = s.canvas.width;
+  const ch = s.canvas.height;
+  s.ctx.clearRect(0, 0, cw, ch);
+
+  // Draw image
+  if (s.img) {
+    s.ctx.drawImage(s.img, 0, 0, cw, ch);
+  }
+
+  // Draw corners stage (only when actively in corners stage)
+  if (s.stage === 'corners') {
+    drawCornersOnCanvas(side);
+  }
+
+  // Draw centering stage
+  if (s.stage === 'centering' || s.stage === 'done') {
+    drawCenteringOnCanvas(side);
+  }
+}
+
+function drawDualLine(ctx, points, unit, closed) {
+  // Bright white dashed line with subtle shadow for contrast
+  ctx.save();
+  ctx.lineWidth = 2*unit;
+  ctx.strokeStyle = '#fff';
+  ctx.setLineDash([10*unit, 7*unit]);
+  ctx.shadowColor = 'rgba(0,0,0,0.6)';
+  ctx.shadowBlur = 3*unit;
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+  if (closed) ctx.closePath();
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+function drawCornersOnCanvas(side) {
+  const s = sides[side];
+  const ctx = s.ctx;
+  const c = s.corners;
+  const unit = unitOf(s);
+
+  // Connecting line with high contrast (visible on any background)
+  if (c.length >= 2) {
+    drawDualLine(ctx, c, unit, c.length === 4);
+  }
+
+  // Draw corner dots (size constant regardless of zoom/resolution)
+  c.forEach((pt, i) => drawRingLabeled(ctx, pt.x, pt.y, 14, CORNER_COLORS[i], CORNER_LABELS[i], unit));
+}
+
+function drawCenteringOnCanvas(side) {
+  const s = sides[side];
+  const ctx = s.ctx;
+  const unit = unitOf(s);
+
+  const ic = s.innerCorners;
+  if (!ic || ic.length < 4) return;
+
+  // Hatch overlay is useful for rectangular borders, but would imply false
+  // straight edges on curved artwork.
+  if (s.corners.length >= 4 && s.measurementMode === 'straight') {
+    drawBorderHatch(side);
+  }
+
+  // Faint outer rectangle showing the outer corners (reference)
+  if (s.corners.length >= 4) {
+    ctx.save();
+    ctx.setLineDash([4*unit, 4*unit]);
+    ctx.lineWidth = 1*unit;
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = 2*unit;
+    ctx.beginPath();
+    ctx.moveTo(s.corners[0].x, s.corners[0].y);
+    for (let i = 1; i < 4; i++) ctx.lineTo(s.corners[i].x, s.corners[i].y);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.shadowBlur = 0;
+    ctx.restore();
+  }
+
+  if (s.measurementMode === 'curved') {
+    const oc = s.corners;
+    const outerEdges = [
+      [oc[0], oc[1]],
+      [oc[1], oc[2]],
+      [oc[3], oc[2]],
+      [oc[0], oc[3]]
+    ];
+    const labels = ['TOP','RIGHT','BOTTOM','LEFT'];
+    const colors = [CL_COLOR.top, CL_COLOR.right, CL_COLOR.bottom, CL_COLOR.left];
+    ctx.save();
+    ctx.setLineDash([5*unit, 4*unit]);
+    ctx.lineWidth = 2*unit;
+    ic.forEach((pt, i) => {
+      // Follow the handle along its edge instead of pinning the guide to the
+      // midpoint. This lets users avoid artwork that covers the center.
+      const anchor = closestPointOnSegment(pt, outerEdges[i][0], outerEdges[i][1]);
+      ctx.beginPath();
+      ctx.moveTo(anchor.x, anchor.y);
+      ctx.lineTo(pt.x, pt.y);
+      ctx.strokeStyle = colors[i];
+      ctx.stroke();
+      drawRingLabeled(ctx, pt.x, pt.y, 12, colors[i], labels[i], unit);
+    });
+    ctx.restore();
+  } else {
+    // Inner border high-contrast dual line
+    drawDualLine(ctx, ic, unit, true);
+    ic.forEach((pt, i) => drawRingLabeled(ctx, pt.x, pt.y, 12, CORNER_COLORS[i], CORNER_LABELS[i], unit));
+  }
+}
+
+function drawBorderHatch(side) {
+  const s = sides[side];
+  const ctx = s.ctx;
+  const unit = unitOf(s);
+  const oc = s.corners;
+  const ic = s.innerCorners;
+
+  ctx.save();
+
+  // Use even-odd fill to color the area between outer and inner quads
+  ctx.beginPath();
+  ctx.moveTo(oc[0].x, oc[0].y);
+  ctx.lineTo(oc[1].x, oc[1].y);
+  ctx.lineTo(oc[2].x, oc[2].y);
+  ctx.lineTo(oc[3].x, oc[3].y);
+  ctx.closePath();
+  ctx.moveTo(ic[0].x, ic[0].y);
+  ctx.lineTo(ic[3].x, ic[3].y);
+  ctx.lineTo(ic[2].x, ic[2].y);
+  ctx.lineTo(ic[1].x, ic[1].y);
+  ctx.closePath();
+
+  ctx.clip('evenodd');
+
+  // Subtle dim
+  const b = getCardBounds(side);
+  ctx.fillStyle = 'rgba(255,107,107,0.18)';
+  ctx.fillRect(b.minX - 5, b.minY - 5, (b.maxX - b.minX) + 10, (b.maxY - b.minY) + 10);
+
+  // Diagonal hatch lines - scale with unit
+  const spacing = 8 * unit;
+  const lineWidth = 1 * unit;
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  ctx.lineWidth = lineWidth;
+  const startX = b.minX - (b.maxY - b.minY);
+  const endX = b.maxX;
+  ctx.beginPath();
+  for (let x = startX; x <= endX; x += spacing) {
+    ctx.moveTo(x, b.minY);
+    ctx.lineTo(x + (b.maxY - b.minY), b.maxY);
+  }
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+
+// ============== INTERACTION HANDLERS ==============
+function getCanvasPos(e, side) {
+  const s = sides[side];
+  const rect = s.canvas.getBoundingClientRect();
+  let evt;
+  if (e.touches && e.touches.length > 0) {
+    evt = e.touches[0];
+  } else if (e.changedTouches && e.changedTouches.length > 0) {
+    evt = e.changedTouches[0];
+  } else {
+    evt = e;
+  }
+  const cx = evt.clientX;
+  const cy = evt.clientY;
+  const x = ((cx - rect.left) / rect.width) * s.canvas.width;
+  const y = ((cy - rect.top) / rect.height) * s.canvas.height;
+  return { x, y };
+}
+
+function findHit(side, pos) {
+  const s = sides[side];
+  const unit = unitOf(s);
+  // Hit radius in canvas units, scaled by display+zoom so it stays visually consistent
+  const cornerR = Math.max(8 * (s.displayScale || 1), 30 * unit);
+  const innerR = Math.max(7 * (s.displayScale || 1), 28 * unit);
+
+  let best = null;
+  let bestDist = Infinity;
+
+  if (s.stage === 'corners' && s.corners.length > 0) {
+    for (let i = 0; i < s.corners.length; i++) {
+      const d = dist(pos, s.corners[i]);
+      if (d < cornerR && d < bestDist) {
+        bestDist = d;
+        best = {
+          type: 'corner',
+          idx: i,
+          offsetX: s.corners[i].x - pos.x,
+          offsetY: s.corners[i].y - pos.y
+        };
+      }
+    }
+  }
+  if (s.stage === 'centering' && s.innerCorners && s.innerCorners.length > 0) {
+    for (let i = 0; i < s.innerCorners.length; i++) {
+      const d = dist(pos, s.innerCorners[i]);
+      if (d < innerR && d < bestDist) {
+        bestDist = d;
+        best = {
+          type: 'inner',
+          idx: i,
+          offsetX: s.innerCorners[i].x - pos.x,
+          offsetY: s.innerCorners[i].y - pos.y
+        };
+      }
+    }
+  }
+  return best;
+}
+
+function applyDragMove(side, pos) {
+  const s = sides[side];
+  const d = s.dragging;
+  if (!d) return;
+  const cw = s.canvas.width;
+  const ch = s.canvas.height;
+  const newX = clamp(pos.x + (d.offsetX || 0), 0, cw);
+  const newY = clamp(pos.y + (d.offsetY || 0), 0, ch);
+
+  if (d.type === 'corner') {
+    s.corners[d.idx] = { x: newX, y: newY };
+  } else if (d.type === 'inner') {
+    s.innerCorners[d.idx] = { x: newX, y: newY };
+  }
+  drawSideCanvas(side);
+  updateLoupe(side, newX, newY);
+  updateLiveResults();
+}
+
+function updateLoupe(side, x, y) {
+  const s = sides[side];
+  const loupe = document.getElementById(side + 'Loupe');
+  const lcanvas = document.getElementById(side + 'LoupeCanvas');
+  const wrap = document.getElementById(side + 'CanvasWrap');
+  if (!loupe || !lcanvas || !s.canvas) return;
+
+  const lctx = lcanvas.getContext('2d');
+  lctx.imageSmoothingEnabled = true;
+  lctx.imageSmoothingQuality = 'high';
+  const loupeSize = 150;
+  const loupeBoxSize = 156;
+
+  // Magnification relative to display, accounting for high-res internal canvas
+  const displayScale = s.displayScale || 1;
+  // Additional magnification relative to the already-zoomed canvas.
+  const visualMag = s.loupeMag || 3.25;
+  // Account for the main canvas zoom so the loupe never appears to shrink or
+  // lose magnification as the user zooms in.
+  const srcSize = (loupeSize / visualMag) * displayScale / (s.zoom || 1);
+  const sx = x - srcSize / 2;
+  const sy = y - srcSize / 2;
+
+  // Clear
+  lctx.clearRect(0, 0, loupeSize, loupeSize);
+  lctx.fillStyle = '#000';
+  lctx.fillRect(0, 0, loupeSize, loupeSize);
+
+  // Draw the section of the canvas, magnified
+  try {
+    lctx.drawImage(s.canvas, sx, sy, srcSize, srcSize, 0, 0, loupeSize, loupeSize);
+  } catch (err) { /* out of bounds */ }
+
+  // Position the loupe relative to the wrap container
+  const canvasRect = s.canvas.getBoundingClientRect();
+  const wrapRect = wrap.getBoundingClientRect();
+
+  // Convert canvas coords to display position relative to the wrap container
+  const displayX = canvasRect.left - wrapRect.left + (x / s.canvas.width) * canvasRect.width;
+  const displayY = canvasRect.top - wrapRect.top + (y / s.canvas.height) * canvasRect.height;
+
+  // Position above the touch point with some margin
+  const margin = 30;
+  let loupeX = displayX - loupeSize / 2;
+  let loupeY = displayY - loupeSize - margin;
+
+  // If too close to top, show below the touch point instead
+  if (loupeY < 8) {
+    loupeY = displayY + margin;
+  }
+
+  // Keep loupe within wrap bounds horizontally
+  loupeX = clamp(loupeX, 8, Math.max(8, wrap.clientWidth - loupeBoxSize - 8));
+  loupeY = clamp(loupeY, 8, Math.max(8, wrap.clientHeight - loupeBoxSize - 8));
+
+  loupe.style.left = loupeX + 'px';
+  loupe.style.top = loupeY + 'px';
+  loupe.classList.add('active');
+}
+
+function hideLoupe(side) {
+  const loupe = document.getElementById(side + 'Loupe');
+  if (loupe) loupe.classList.remove('active');
+}
+
+function bindCanvasEvents(side) {
+  const s = sides[side];
+  const canvas = s.canvas;
+  if (!canvas) return;
+
+  // Click for corner placement (mouse only - touchend handles touch)
+  canvas.addEventListener('click', e => {
+    // Skip on touch devices to avoid double-firing
+    if (s.lastInteractionTouch) {
+      s.lastInteractionTouch = false;
+      return;
+    }
+    handleTapPlace(e, side);
+  });
+
+  // Mouse events
+  canvas.addEventListener('mousedown', e => handlePointerDown(e, side));
+  canvas.addEventListener('mousemove', e => handlePointerMove(e, side));
+  canvas.addEventListener('mouseup', e => handlePointerUp(e, side));
+  canvas.addEventListener('mouseleave', e => handlePointerUp(e, side));
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const factor = Math.exp(-e.deltaY * 0.0015);
+    setZoomAt(side, s.zoom * factor, e.clientX, e.clientY);
+  }, { passive: false });
+
+  // Touch events - manually trigger tap placement on touchend
+  canvas.addEventListener('touchstart', e => {
+    s.lastInteractionTouch = true;
+    if (e.touches.length === 2) {
+      const a = e.touches[0], b = e.touches[1];
+      s.pinch = {
+        distance: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+        zoom: s.zoom
+      };
+      s.dragging = null;
+      s.pendingPan = null;
+      s.touchMoved = true;
+      e.preventDefault();
+      return;
+    }
+    s.touchStartX = e.touches[0].clientX;
+    s.touchStartY = e.touches[0].clientY;
+    s.touchMoved = false;
+    handlePointerDown(e, side);
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', e => {
+    if (s.pinch && e.touches.length === 2) {
+      const a = e.touches[0], b = e.touches[1];
+      const distance = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1;
+      setZoomAt(side, s.pinch.zoom * (distance / s.pinch.distance), (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2);
+      e.preventDefault();
+      return;
+    }
+    const dx = e.touches[0].clientX - (s.touchStartX || 0);
+    const dy = e.touches[0].clientY - (s.touchStartY || 0);
+    if (Math.hypot(dx, dy) > 5) s.touchMoved = true;
+    handlePointerMove(e, side);
+  }, { passive: false });
+
+  canvas.addEventListener('touchend', e => {
+    if (s.pinch) {
+      if (e.touches.length < 2) s.pinch = null;
+      s.justInteracted = false;
+      s.touchMoved = true;
+      e.preventDefault();
+      return;
+    }
+    handlePointerUp(e, side);
+    // If touch didn't move much and wasn't dragging anything, treat it as a tap
+    if (!s.touchMoved && !s.justInteracted) {
+      // Use the last known touch position (changedTouches has it)
+      handleTapPlace(e, side);
+    }
+    s.justInteracted = false;
+  }, { passive: false });
+}
+
+function handleTapPlace(e, side) {
+  const s = sides[side];
+  if (s.stage !== 'corners') return;
+  if (s.cornerStep >= 4) return;
+  const pos = getCanvasPos(e, side);
+  const unit = unitOf(s);
+  const minDist = Math.max(20 * (s.displayScale || 1), 25 * unit);
+  // Don't place a new corner if tapping on existing one
+  for (const c of s.corners) {
+    if (dist(pos, c) < minDist) return;
+  }
+  s.corners[s.cornerStep] = pos;
+  s.cornerStep = Math.min(4, s.cornerStep + 1);
+  drawSideCanvas(side);
+  updateInstr(side);
+  if (s.cornerStep >= 4) {
+    renderSide(side);
+  }
+}
+
+function handlePointerDown(e, side) {
+  const s = sides[side];
+  // Clear any stale state from previous interactions
+  s.dragging = null;
+  s.panning = null;
+  s.pendingPan = null;
+  if (s.canvas) s.canvas.classList.remove('panning');
+
+  const pos = getCanvasPos(e, side);
+  const hit = findHit(side, pos);
+  if (hit) {
+    s.dragging = hit;
+    e.preventDefault && e.preventDefault();
+  } else if (s.zoom > 1) {
+    // Store pending pan - only activates if user actually moves
+    const evt = e.touches ? e.touches[0] : e;
+    s.pendingPan = {
+      startClientX: evt.clientX,
+      startClientY: evt.clientY,
+      startPanX: s.panX,
+      startPanY: s.panY
+    };
+  }
+}
+
+function handlePointerMove(e, side) {
+  const s = sides[side];
+  if (s.dragging) {
+    const pos = getCanvasPos(e, side);
+    applyDragMove(side, pos);
+    e.preventDefault && e.preventDefault();
+  } else if (s.pendingPan || s.panning) {
+    const evt = e.touches ? e.touches[0] : e;
+    const pp = s.pendingPan || s.panning;
+    const dx = evt.clientX - pp.startClientX;
+    const dy = evt.clientY - pp.startClientY;
+    // Only activate panning after threshold of movement (5px)
+    if (s.pendingPan && Math.hypot(dx, dy) > 5) {
+      s.panning = s.pendingPan;
+      s.pendingPan = null;
+      s.canvas.classList.add('panning');
+    }
+    if (s.panning) {
+      s.panX = s.panning.startPanX + dx;
+      s.panY = s.panning.startPanY + dy;
+      applyZoomTransform(side);
+      e.preventDefault && e.preventDefault();
+    }
+  }
+}
+
+function handlePointerUp(e, side) {
+  const s = sides[side];
+  if (s.dragging) {
+    s.dragging = null;
+    s.justInteracted = true;
+    hideLoupe(side);
+    checkSideDone(side);
+  }
+  if (s.panning) {
+    s.panning = null;
+    s.justInteracted = true;
+    if (s.canvas) s.canvas.classList.remove('panning');
+  }
+  // If pendingPan but never moved enough -> let click event fire normally
+  s.pendingPan = null;
+}
+
+function checkSideDone(side) {
+  const s = sides[side];
+  if (s.stage === 'centering') {
+    // Mark as done if user has interacted - actually let user explicitly finish
+    updateLiveResults();
+  }
+}
+
+// ============== UI RENDERING ==============
+function renderSide(side) {
+  const s = sides[side];
+  const container = document.getElementById(side + 'Content');
+  const statusEl = document.getElementById('status' + side.charAt(0).toUpperCase() + side.slice(1));
+
+  if (s.stage === 'empty') {
+    statusEl.textContent = 'Empty';
+    statusEl.className = 'side-status empty';
+    container.innerHTML = `
+      <div class="side-empty-wrap">
+        <div class="side-empty" id="${side}EmptyZone" role="button" tabindex="0" aria-label="Choose ${side} card image">
+          <div class="side-empty-icon" aria-hidden="true"></div>
+          <div class="side-empty-text">Drop ${side} card photo here</div>
+          <div class="side-empty-buttons">
+            <button class="btn btn-primary" data-action="upload-${side}"><span class="ui-icon icon-upload" aria-hidden="true"></span>Choose file</button>
+            <button class="btn" data-action="camera-${side}"><span class="ui-icon icon-camera" aria-hidden="true"></span>Use camera</button>
+          </div>
+        </div>
+      </div>
+    `;
+    bindEmptyEvents(side);
+  } else {
+    // Has image - show canvas
+    statusEl.textContent = s.stage === 'done' ? 'Complete' : (s.stage === 'corners' ? 'Set corners' : 'Adjust lines');
+    statusEl.className = 'side-status ' + (s.stage === 'done' ? 'done' : 'uploaded');
+
+    container.innerHTML = `
+      <div class="side-canvas-wrap" id="${side}CanvasWrap">
+        <div class="side-canvas-viewport" id="${side}Viewport">
+          <canvas id="${side}Canvas"></canvas>
+        </div>
+        <div class="loupe" id="${side}Loupe">
+          <canvas id="${side}LoupeCanvas" width="150" height="150"></canvas>
+          <div class="loupe-badge">3.25×</div>
+        </div>
+        <div class="zoom-controls">
+          <button class="zoom-btn" data-zoom="${side}-in" title="Zoom in" aria-label="Zoom in"><span class="ui-icon icon-plus" aria-hidden="true"></span></button>
+          <div class="zoom-level" id="${side}ZoomLevel">100%</div>
+          <button class="zoom-btn" data-zoom="${side}-out" title="Zoom out" aria-label="Zoom out"><span class="ui-icon icon-minus" aria-hidden="true"></span></button>
+          <button class="zoom-btn" data-zoom="${side}-reset" title="Reset zoom" aria-label="Reset zoom"><span class="ui-icon icon-reset" aria-hidden="true"></span></button>
+        </div>
+      </div>
+      <div class="side-toolbar">
+        <div class="side-instr" id="${side}Instr"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${getSideButtons(side)}
+        </div>
+      </div>
+    `;
+    initSideCanvas(side);
+    updateInstr(side);
+  }
+
+  document.getElementById(side === 'front' ? 'sideFront' : 'sideBack').classList.toggle('has-image', s.stage !== 'empty');
+  updateOverallStatus();
+}
+
+function getSideButtons(side) {
+  const s = sides[side];
+  const curved = s.measurementMode === 'curved';
+  const modeName = curved ? 'Curved / ornate' : 'Standard border';
+  const modeHint = curved ? 'Edge markers' : 'Corner markers';
+  const modeExplanation = curved
+    ? `<strong>Curved / ornate:</strong> Uses four independent edge markers that can slide around artwork. Best for One Piece cards, ornate frames, rounded printed borders, and full-art designs that cross an edge.`
+    : `<strong>Standard border:</strong> Uses four inner corners to form one straight rectangular frame. Best for Pokémon, Magic, sports cards, and any card with a clearly printed rectangular border.`;
+  let buttons = `<button class="btn mode-control" data-action="mode-${side}" aria-label="${modeName}. Switch measurement style.">
+    <span class="mode-icon ${curved ? 'curved' : 'standard'}" aria-hidden="true"></span>
+    <span class="mode-copy"><strong>${modeName}</strong><small>${modeHint}</small></span>
+    <span class="mode-help" aria-hidden="true">i</span>
+    <span class="mode-tooltip" role="tooltip">${modeExplanation}</span>
+  </button>`;
+  if (s.stage === 'corners') {
+    if (s.cornerStep > 0) {
+      buttons += `<button class="btn" data-action="undo-${side}"><span class="ui-icon icon-undo" aria-hidden="true"></span>Undo</button>`;
+    }
+    if (s.corners.length === 4) {
+      buttons += `<button class="btn btn-primary" data-action="next-${side}">Next<span class="ui-icon icon-arrow-right" aria-hidden="true" style="margin-inline-start:7px;margin-inline-end:0"></span></button>`;
+    }
+  } else if (s.stage === 'centering') {
+    buttons += `<button class="btn" data-action="back-${side}"><span class="ui-icon icon-arrow-left" aria-hidden="true"></span>Corners</button>`;
+    buttons += `<button class="btn btn-primary" data-action="finish-${side}"><span class="ui-icon icon-check" aria-hidden="true"></span>Done</button>`;
+  } else if (s.stage === 'done') {
+    buttons += `<button class="btn" data-action="back-${side}"><span class="ui-icon icon-edit" aria-hidden="true"></span>Edit</button>`;
+  }
+  buttons += `<button class="btn" data-action="reset-${side}" title="Reset this side"><span class="ui-icon icon-reset" aria-hidden="true"></span>Reset</button>`;
+  return buttons;
+}
+
+function updateInstr(side) {
+  const s = sides[side];
+  const instr = document.getElementById(side + 'Instr');
+  if (!instr) return;
+  if (s.stage === 'corners') {
+    if (s.cornerStep < 4) {
+      instr.innerHTML = `<b>Step ${s.cornerStep + 1}/4:</b> ${CORNER_INSTRS[s.cornerStep]}`;
+    } else {
+      instr.innerHTML = `<b>Drag corners</b> to adjust, then click Next`;
+    }
+  } else if (s.stage === 'centering') {
+    instr.innerHTML = s.measurementMode === 'curved'
+      ? `<b>Drag TOP, RIGHT, BOTTOM, and LEFT anywhere along their edge</b> to avoid artwork — ignore rounded corners`
+      : `<b>Drag the 4 inner corners</b> to align with the card's image border`;
+  } else if (s.stage === 'done') {
+    const sc = calcScores(side);
+    instr.innerHTML = sc ? `<b>L/R:</b> ${sc.lr} • <b>T/B:</b> ${sc.tb}` : '';
+  }
+}
+
+function bindEmptyEvents(side) {
+  const zone = document.getElementById(side + 'EmptyZone');
+  if (!zone) return;
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.style.borderColor = 'var(--accent)'; });
+  zone.addEventListener('dragleave', e => { zone.style.borderColor = ''; });
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.style.borderColor = '';
+    const f = e.dataTransfer.files[0];
+    if (f) loadImageForSide(side, f);
+  });
+  zone.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleAction(`upload-${side}`);
+    }
+  });
+}
+
+function initSideCanvas(side) {
+  const s = sides[side];
+  const canvas = document.getElementById(side + 'Canvas');
+  const viewport = document.getElementById(side + 'Viewport');
+  if (!canvas || !s.img) return;
+  s.canvas = canvas;
+  s.ctx = canvas.getContext('2d');
+  s.viewport = viewport;
+
+  // Determine display size based on container
+  const wrap = document.getElementById(side + 'CanvasWrap');
+  const maxW = Math.min(wrap.clientWidth - 24, 600);
+  const maxH = Math.min(window.innerHeight * 0.6, 700);
+  const ar = s.img.width / s.img.height;
+
+  let displayW, displayH;
+  if (ar > maxW / maxH) {
+    displayW = maxW;
+    displayH = maxW / ar;
+  } else {
+    displayH = maxH;
+    displayW = maxH * ar;
+  }
+
+  // Internal canvas resolution: match image pixels (capped) so zoom stays sharp
+  // Cap at 4096 to avoid mobile GPU memory issues
+  const maxInternal = 4096;
+  const targetW = Math.min(s.img.width, maxInternal);
+  const ratio = targetW / displayW;
+  canvas.width = Math.round(displayW * ratio);
+  canvas.height = Math.round(displayH * ratio);
+
+  // CSS display size stays the same regardless of internal resolution
+  canvas.style.width = displayW + 'px';
+  canvas.style.height = displayH + 'px';
+
+  // Set viewport size to match display size
+  viewport.style.width = displayW + 'px';
+  viewport.style.height = displayH + 'px';
+
+  // Use high quality image smoothing
+  s.ctx.imageSmoothingEnabled = true;
+  s.ctx.imageSmoothingQuality = 'high';
+
+  s.displayScale = ratio; // store for any UI math that needs it
+
+  applyZoomTransform(side);
+  drawSideCanvas(side);
+  bindCanvasEvents(side);
+}
+
+function applyZoomTransform(side) {
+  const s = sides[side];
+  if (!s.canvas) return;
+  // Use display (CSS) size for pan clamping, not internal canvas resolution
+  const displayW = s.canvas.offsetWidth || s.canvas.width;
+  const displayH = s.canvas.offsetHeight || s.canvas.height;
+  const maxPanX = Math.max(0, (s.zoom - 1) * displayW);
+  const maxPanY = Math.max(0, (s.zoom - 1) * displayH);
+  s.panX = clamp(s.panX, -maxPanX, 0);
+  s.panY = clamp(s.panY, -maxPanY, 0);
+  s.canvas.style.transform = `translate(${s.panX}px, ${s.panY}px) scale(${s.zoom})`;
+  const lvl = document.getElementById(side + 'ZoomLevel');
+  if (lvl) lvl.textContent = Math.round(s.zoom * 100) + '%';
+  // Redraw so dots/lines compensate for the new zoom level
+  drawSideCanvas(side);
+}
+
+function loadImageForSide(side, file) {
+  if (!file || !file.type.startsWith('image/')) {
+    showAppStatus('Choose a valid JPG, PNG, or WebP image.');
+    return;
+  }
+  if (file.size > 30 * 1024 * 1024) {
+    showAppStatus('That image is over 30 MB. Choose a smaller photo and try again.');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onerror = () => showAppStatus('The image could not be read. Try saving a new copy, then upload it again.');
+  reader.onabort = () => showAppStatus('Image loading was cancelled.');
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const s = sides[side];
+      s.img = img;
+      s.stage = 'corners';
+      s.corners = [];
+      s.cornerStep = 0;
+      s.innerCorners = [];
+      s.zoom = 1;
+      s.panX = 0;
+      s.panY = 0;
+      s.dragging = null;
+      s.panning = null;
+      s.pendingPan = null;
+      renderSide(side);
+    };
+    img.onerror = () => showAppStatus('The browser could not decode this image. Convert it to JPG or PNG and try again.');
+    img.src = ev.target.result;
+  };
+  try {
+    reader.readAsDataURL(file);
+  } catch (err) {
+    showAppStatus('The image could not be opened. Try another file.');
+  }
+}
+
+
+// ============== ACTIONS / RESULTS ==============
+function setZoomAt(side, requestedZoom, clientX, clientY) {
+  const s = sides[side];
+  if (!s.canvas || !s.viewport) return;
+  const oldZoom = s.zoom || 1;
+  const nextZoom = clamp(requestedZoom, 1, 8);
+  const viewportRect = s.viewport.getBoundingClientRect();
+  const focusX = Number.isFinite(clientX) ? clientX - viewportRect.left : viewportRect.width / 2;
+  const focusY = Number.isFinite(clientY) ? clientY - viewportRect.top : viewportRect.height / 2;
+  const imageX = (focusX - s.panX) / oldZoom;
+  const imageY = (focusY - s.panY) / oldZoom;
+  s.zoom = nextZoom;
+  s.panX = focusX - imageX * nextZoom;
+  s.panY = focusY - imageY * nextZoom;
+  if (nextZoom === 1) { s.panX = 0; s.panY = 0; }
+  applyZoomTransform(side);
+}
+
+function handleZoom(side, action) {
+  const s = sides[side];
+  if (!s.canvas) return;
+  if (action === 'in') {
+    setZoomAt(side, s.zoom * 1.25);
+  } else if (action === 'out') {
+    setZoomAt(side, s.zoom / 1.25);
+  } else if (action === 'reset') {
+    s.zoom = 1;
+    s.panX = 0;
+    s.panY = 0;
+    applyZoomTransform(side);
+  }
+}
+
+function handleAction(action) {
+  const [verb, side] = action.split('-');
+
+  if (verb === 'upload') {
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/*';
+    inp.onchange = e => {
+      const f = e.target.files[0];
+      if (f) loadImageForSide(side, f);
+    };
+    inp.click();
+  } else if (verb === 'camera') {
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/*';
+    inp.capture = 'environment';
+    inp.onchange = e => {
+      const f = e.target.files[0];
+      if (f) loadImageForSide(side, f);
+    };
+    inp.click();
+  } else if (verb === 'undo') {
+    const s = sides[side];
+    if (s.cornerStep > 0) {
+      s.cornerStep--;
+      s.corners.pop();
+      drawSideCanvas(side);
+      renderSide(side);
+    }
+  } else if (verb === 'next') {
+    const s = sides[side];
+    if (s.corners.length === 4) {
+      s.stage = 'centering';
+      initInnerCorners(side);
+      renderSide(side);
+      updateLiveResults();
+    }
+  } else if (verb === 'back') {
+    const s = sides[side];
+    if (s.stage === 'centering') {
+      s.stage = 'corners';
+    } else if (s.stage === 'done') {
+      s.stage = 'centering';
+    }
+    renderSide(side);
+    updateLiveResults();
+  } else if (verb === 'finish') {
+    const s = sides[side];
+    s.stage = 'done';
+    renderSide(side);
+    updateLiveResults();
+  } else if (verb === 'mode') {
+    const s = sides[side];
+    s.measurementMode = s.measurementMode === 'straight' ? 'curved' : 'straight';
+    if (s.stage === 'centering' || s.stage === 'done') initInnerCorners(side);
+    renderSide(side);
+    updateLiveResults();
+  } else if (verb === 'reset') {
+    sides[side] = createSideState();
+    renderSide(side);
+    updateLiveResults();
+  }
+}
+
+function updateLiveResults() {
+  // Determine if results should be shown
+  const frontReady = sides.front.stage === 'centering' || sides.front.stage === 'done';
+  const backReady = sides.back.stage === 'centering' || sides.back.stage === 'done';
+
+  const resultsPanel = document.getElementById('resultsPanel');
+  if (!frontReady && !backReady) {
+    resultsPanel.style.display = 'none';
+    document.getElementById('shareBtn').disabled = true;
+    document.getElementById('downloadBtn').disabled = true;
+    document.getElementById('previewBtn').disabled = true;
+    return;
+  }
+
+  resultsPanel.style.display = 'block';
+
+  const frontScores = frontReady ? calcScores('front') : null;
+  const backScores = backReady ? calcScores('back') : null;
+
+  // Use worse of both, or whichever is available
+  let finalWorst;
+  let finalLR, finalTB;
+  let summary = '';
+
+  if (frontScores && backScores) {
+    finalWorst = Math.max(frontScores.worst, backScores.worst);
+    finalLR = frontScores.worst >= backScores.worst ? frontScores.lr : backScores.lr;
+    finalTB = frontScores.worst >= backScores.worst ? frontScores.tb : backScores.tb;
+    summary = `Front ${frontScores.worst}/${100-frontScores.worst} • Back ${backScores.worst}/${100-backScores.worst} • Using worse side`;
+  } else if (frontScores) {
+    finalWorst = frontScores.worst;
+    finalLR = frontScores.lr;
+    finalTB = frontScores.tb;
+    summary = `Front only — add the back for complete eligibility checks`;
+  } else {
+    finalWorst = backScores.worst;
+    finalLR = backScores.lr;
+    finalTB = backScores.tb;
+    summary = `Back only — add the front for complete eligibility checks`;
+  }
+
+  document.getElementById('resultsSummary').textContent = summary;
+
+  // Measurement chips
+  const meas = document.getElementById('overallMeas');
+  const measFrontHTML = frontScores ? `
+    <div style="text-align:center">
+      <div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:6px;letter-spacing:0.5px">FRONT</div>
+      <div class="meas-row">
+        <div class="meas-chip"><div class="meas-label">L/R</div><div class="meas-val">${frontScores.lr}</div></div>
+        <div class="meas-chip"><div class="meas-label">T/B</div><div class="meas-val">${frontScores.tb}</div></div>
+        <div class="meas-chip"><div class="meas-label">Worst</div><div class="meas-val">${frontScores.worst}/${100-frontScores.worst}</div></div>
+      </div>
+    </div>` : '';
+  const measBackHTML = backScores ? `
+    <div style="text-align:center">
+      <div style="font-size:11px;font-weight:700;color:#4ECDC4;margin-bottom:6px;letter-spacing:0.5px">BACK</div>
+      <div class="meas-row">
+        <div class="meas-chip"><div class="meas-label">L/R</div><div class="meas-val">${backScores.lr}</div></div>
+        <div class="meas-chip"><div class="meas-label">T/B</div><div class="meas-val">${backScores.tb}</div></div>
+        <div class="meas-chip"><div class="meas-label">Worst</div><div class="meas-val">${backScores.worst}/${100-backScores.worst}</div></div>
+      </div>
+    </div>` : '';
+
+  meas.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">${measFrontHTML}${measBackHTML}</div>`;
+
+  // Grader results
+  const gradesGrid = document.getElementById('resultsGrid');
+  gradesGrid.innerHTML = Object.keys(GRADERS).map(key => {
+    const g = GRADERS[key];
+    const t = gradeFor(key, frontScores, backScores);
+    const special = t.special || null;
+    const displayLabel = t.label;
+    const labelColor = g.gradeColor(t.g, special);
+
+    return `<div class="grader-card ${g.shellClass}">
+      <div class="grader-card-header ${g.topClass}">
+        <div style="font-size:12px;font-weight:900;letter-spacing:1px">${g.name}</div>
+      </div>
+      <div class="grader-card-body">
+        <div class="grader-grade" style="color:${g.accentColor}">${t.g}</div>
+        <div class="grader-label" style="background:${labelColor}22;color:${labelColor};border:1px solid ${labelColor}55">${displayLabel}</div>
+        <div class="grader-stats">
+          <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border-color)">
+            <div>Centering only — not a predicted grade</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('shareBtn').disabled = false;
+  document.getElementById('downloadBtn').disabled = false;
+  document.getElementById('previewBtn').disabled = false;
+}
+
+function updateOverallStatus() {
+  const status = document.getElementById('overallStatus');
+  const fs = sides.front.stage;
+  const bs = sides.back.stage;
+
+  if (fs === 'empty' && bs === 'empty') {
+    status.textContent = 'Upload at least the front side to begin';
+  } else if (fs === 'empty') {
+    status.textContent = 'Front side empty — upload to get accurate grading';
+  } else if (fs === 'corners') {
+    status.textContent = 'Set the 4 corners on the front side';
+  } else if (fs === 'centering') {
+    status.textContent = 'Adjust centering lines on front side';
+  } else if (fs === 'done' && bs === 'empty') {
+    status.textContent = 'Front complete — back side optional but recommended';
+  } else if (fs === 'done' && bs !== 'done') {
+    status.textContent = `Front complete — finish back side for complete centering checks`;
+  } else if (fs === 'done' && bs === 'done') {
+    status.textContent = 'Both sides complete';
+  }
+}
+
+// ============== SHARE / DOWNLOAD ==============
+function buildResultImage() {
+  const frontScores = (sides.front.stage === 'centering' || sides.front.stage === 'done') ? calcScores('front') : null;
+  const backScores = (sides.back.stage === 'centering' || sides.back.stage === 'done') ? calcScores('back') : null;
+  if (!frontScores && !backScores) return null;
+
+  const finalWorst = frontScores && backScores
+    ? Math.max(frontScores.worst, backScores.worst)
+    : (frontScores ? frontScores.worst : backScores.worst);
+
+  const sw = 1200, sh = 800;
+  const canvas = document.createElement('canvas');
+  canvas.width = sw;
+  canvas.height = sh;
+  const ctx = canvas.getContext('2d');
+
+  // Background
+  const grad = ctx.createLinearGradient(0, 0, sw, sh);
+  grad.addColorStop(0, '#1A1A2E');
+  grad.addColorStop(1, '#16213E');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, sw, sh);
+
+  // Header
+  ctx.fillStyle = '#FF6B6B';
+  ctx.font = 'bold 52px system-ui, sans-serif';
+  ctx.fillText('CenterIQ', 40, 75);
+  ctx.fillStyle = '#A8B2D1';
+  ctx.font = '20px system-ui, sans-serif';
+  ctx.fillText('TCG Card Centering Analysis', 40, 105);
+
+  // Card name
+  const name = sides.front.cardName || '';
+  const set = sides.front.cardSet || '';
+  if (name || set) {
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 22px system-ui, sans-serif';
+    ctx.fillText(name, 40, 145);
+    if (set) {
+      ctx.fillStyle = '#A8B2D1';
+      ctx.font = '16px system-ui, sans-serif';
+      ctx.fillText(set, 40, 170);
+    }
+  }
+
+  // Card images section
+  const imgY = 200;
+  const imgH = 380;
+  const imgsAreaW = 600;
+
+  function drawCardImage(side, x, y, h, label, accent) {
+    const s = sides[side];
+    if (!s.img) return 0;
+    const ar = s.img.width / s.img.height;
+    const w = h * ar;
+    // Border
+    ctx.fillStyle = accent;
+    ctx.fillRect(x - 3, y - 3, w + 6, h + 6);
+    ctx.drawImage(s.img, x, y, w, h);
+    // Label
+    ctx.fillStyle = accent;
+    ctx.font = 'bold 16px system-ui, sans-serif';
+    ctx.fillText(label, x, y + h + 28);
+    return w;
+  }
+
+  let curX = 40;
+  if (sides.front.img) {
+    const w = drawCardImage('front', curX, imgY, imgH, 'FRONT', '#FF6B6B');
+    curX += w + 24;
+  }
+  if (sides.back.img) {
+    drawCardImage('back', curX, imgY, imgH, 'BACK', '#4ECDC4');
+  }
+
+  // Results panel
+  const panelX = 700;
+  const panelY = 200;
+  const panelW = 460;
+  const panelH = 90 + 76 * Object.keys(GRADERS).length + 20;
+
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  roundRect(ctx, panelX, panelY, panelW, panelH, 12);
+  ctx.fill();
+
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 24px system-ui, sans-serif';
+  ctx.fillText('Centering Eligibility', panelX + 20, panelY + 38);
+
+  ctx.fillStyle = '#A8B2D1';
+  ctx.font = '13px system-ui, sans-serif';
+  const summaryText = frontScores && backScores
+    ? `Worst side: ${finalWorst}/${100 - finalWorst}`
+    : (frontScores ? `Front only: ${finalWorst}/${100 - finalWorst}` : `Back only: ${finalWorst}/${100 - finalWorst}`);
+  ctx.fillText(summaryText, panelX + 20, panelY + 60);
+
+  // Grader rows
+  let yOff = panelY + 90;
+  const rowH = 76;
+  Object.keys(GRADERS).forEach(key => {
+    const g = GRADERS[key];
+    const t = gradeFor(key, frontScores, backScores);
+    const special = t.special || null;
+
+    // Row background
+    ctx.fillStyle = 'rgba(255,255,255,0.04)';
+    roundRect(ctx, panelX + 20, yOff, panelW - 40, rowH - 10, 8);
+    ctx.fill();
+
+    // Vertical center of the row
+    const rowMid = yOff + (rowH - 10) / 2;
+
+    // Grader name (left)
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = g.accentColor;
+    ctx.font = 'bold 22px system-ui, sans-serif';
+    ctx.fillText(g.name, panelX + 36, rowMid);
+
+    // Grade number (center-ish)
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 40px system-ui, sans-serif';
+    ctx.fillText(t.g, panelX + 130, rowMid);
+
+    // Centering label (right)
+    let displayLabel = t.label;
+    ctx.fillStyle = '#E2E8F0';
+    ctx.font = 'bold 15px system-ui, sans-serif';
+    ctx.fillText(displayLabel, panelX + 220, rowMid - 10);
+
+    ctx.fillStyle = '#A8B2D1';
+    ctx.font = '12px system-ui, sans-serif';
+    ctx.fillText('Centering only', panelX + 220, rowMid + 12);
+
+    yOff += rowH;
+  });
+
+  // Reset alignment for footer
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
+
+  // Footer
+  ctx.fillStyle = '#6B7A99';
+  ctx.font = '14px system-ui, sans-serif';
+  ctx.fillText('CenterIQ • Free TCG centering tool', 40, sh - 30);
+  ctx.fillStyle = '#4A5568';
+  ctx.font = '12px system-ui, sans-serif';
+  ctx.fillText('Centering estimates only. Actual grades consider corners, edges, and surface.', 40, sh - 12);
+
+  return canvas;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function getResultFilename() {
+  const name = (sides.front.cardName || 'centeriq-result').replace(/[^a-z0-9_-]+/gi, '_').slice(0, 40);
+  return `${name}.png`;
+}
+
+function downloadResult() {
+  const canvas = buildResultImage();
+  if (!canvas) return;
+  canvas.toBlob(blob => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = getResultFilename();
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+}
+
+async function shareResults() {
+  const canvas = buildResultImage();
+  if (!canvas) return;
+  canvas.toBlob(async blob => {
+    if (!blob) return;
+    const file = new File([blob], getResultFilename(), { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'CenterIQ Results', text: 'My TCG card centering analysis from CenterIQ' });
+        return;
+      } catch (err) {
+        // User cancelled or share failed - fall back to download
+        if (err.name === 'AbortError') return;
+      }
+    }
+    // Fallback: download
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = getResultFilename();
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+}
+
+function showPreview() {
+  const canvas = buildResultImage();
+  if (!canvas) return;
+  const modal = document.getElementById('previewModal');
+  const img = document.getElementById('previewImg');
+  img.src = canvas.toDataURL('image/png');
+  modal.classList.add('active');
+}
+
+function hidePreview() {
+  document.getElementById('previewModal').classList.remove('active');
+}
+
+// ============== INIT ==============
+function init() {
+  // Theme
+  const stored = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', stored);
+  const syncThemeToggle = theme => {
+    const toggle = document.getElementById('themeToggle');
+    const dark = theme === 'dark';
+    toggle.querySelector('.theme-label').textContent = dark ? 'Light' : 'Dark';
+    toggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    toggle.setAttribute('aria-label', toggle.title);
+  };
+  syncThemeToggle(stored);
+
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme') || 'light';
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    syncThemeToggle(next);
+  });
+
+  // Logo click resets
+  document.getElementById('logoBtn').addEventListener('click', () => {
+    const hasContent = sides.front.stage !== 'empty' || sides.back.stage !== 'empty';
+    if (hasContent && !confirm('Reset everything and start over?')) return;
+    sides.front = createSideState();
+    sides.back = createSideState();
+    document.getElementById('cardName').value = '';
+    document.getElementById('cardSet').value = '';
+    renderSide('front');
+    renderSide('back');
+    updateLiveResults();
+  });
+  document.getElementById('logoBtn').addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      document.getElementById('logoBtn').click();
+    }
+  });
+
+  // Reset all button
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    const hasContent = sides.front.stage !== 'empty' || sides.back.stage !== 'empty';
+    if (hasContent && !confirm('Reset everything and start over?')) return;
+    sides.front = createSideState();
+    sides.back = createSideState();
+    document.getElementById('cardName').value = '';
+    document.getElementById('cardSet').value = '';
+    renderSide('front');
+    renderSide('back');
+    updateLiveResults();
+  });
+
+  // Share / download / preview buttons
+  document.getElementById('shareBtn').addEventListener('click', shareResults);
+  document.getElementById('downloadBtn').addEventListener('click', downloadResult);
+  document.getElementById('previewBtn').addEventListener('click', showPreview);
+
+  // Modal
+  document.getElementById('modalCloseBtn').addEventListener('click', hidePreview);
+  document.getElementById('modalCloseBtn2').addEventListener('click', hidePreview);
+  document.getElementById('modalDownloadBtn').addEventListener('click', () => { downloadResult(); });
+  document.getElementById('modalShareBtn').addEventListener('click', () => { shareResults(); });
+  document.getElementById('previewModal').addEventListener('click', e => {
+    if (e.target.id === 'previewModal') hidePreview();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') hidePreview();
+  });
+
+  // Card name/set inputs
+  document.getElementById('cardName').addEventListener('input', e => {
+    sides.front.cardName = e.target.value;
+    sides.back.cardName = e.target.value;
+  });
+  document.getElementById('cardSet').addEventListener('input', e => {
+    sides.front.cardSet = e.target.value;
+    sides.back.cardSet = e.target.value;
+  });
+
+  // Delegate action buttons
+  document.body.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]');
+    if (btn) {
+      handleAction(btn.dataset.action);
+      return;
+    }
+    const zoomBtn = e.target.closest('[data-zoom]');
+    if (zoomBtn) {
+      const [side, action] = zoomBtn.dataset.zoom.split('-');
+      handleZoom(side, action);
+    }
+  });
+
+  // Window resize -> redraw canvases at new sizes
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      ['front', 'back'].forEach(side => {
+        const s = sides[side];
+        if (s.img && s.canvas) {
+          // Save current canvas internal size
+          const oldW = s.canvas.width;
+          const oldH = s.canvas.height;
+          initSideCanvas(side);
+          // If internal resolution changed, scale stored points
+          if (s.canvas.width !== oldW || s.canvas.height !== oldH) {
+            const sx = s.canvas.width / oldW;
+            const sy = s.canvas.height / oldH;
+            s.corners = s.corners.map(c => ({ x: c.x * sx, y: c.y * sy }));
+            if (s.innerCorners && s.innerCorners.length) {
+              s.innerCorners = s.innerCorners.map(c => ({ x: c.x * sx, y: c.y * sy }));
+            }
+          }
+          drawSideCanvas(side);
+        }
+      });
+    }, 200);
+  });
+
+  // Initial render
+  renderSide('front');
+  renderSide('back');
+  updateOverallStatus();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
